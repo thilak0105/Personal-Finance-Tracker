@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #0f172a, #0b1222);
+            --card: #0b1222;
+            --border: #1f2937;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #60a5fa;
+            --error: #f87171;
+            --table: #0f172a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+        }
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        p.subtitle {
+            margin: 0 0 18px 0;
+            color: var(--muted);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: var(--table);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        label { display: block; color: var(--text); margin-bottom: 6px; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #111827;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(96,165,250,0.2); }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        button.primary { width: 100%; background: var(--accent); color: #0b1222; }
+        button.danger { background: var(--error); color: #0b1222; }
+        button:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { color: var(--muted); font-weight: 600; }
+        td small { color: var(--muted); }
+        .row-form { display: flex; gap: 8px; align-items: center; }
+        .row-form input { padding: 8px 10px; }
+        .actions { display: flex; gap: 8px; align-items: center; }
+        .message { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+        .message.error { background: rgba(248,113,113,0.12); color: var(--error); border: 1px solid rgba(248,113,113,0.25); }
+        .message.success { background: rgba(96,165,250,0.12); color: var(--accent); border: 1px solid rgba(96,165,250,0.25); }
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } .row-form { flex-direction: column; align-items: stretch; } .actions { flex-direction: column; align-items: stretch; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Management</h1>
+        <p class="subtitle">Create, read, update, and delete users directly from this page.</p>
+
+        {% if message %}
+            <div class="message {{ message_type }}">{{ message }}</div>
+        {% endif %}
+
+        <div class="grid">
+            <div class="card">
+                <h3>Create user</h3>
+                <form method="POST" action="/users">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" placeholder="johndoe" required>
+
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" placeholder="you@example.com" required>
+
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="••••••••" required>
+
+                    <button class="primary" type="submit" style="margin-top:12px;">Create</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Tips</h3>
+                <ul style="color: var(--muted); padding-left: 20px; margin: 0;">
+                    <li>Passwords are hashed before storage.</li>
+                    <li>To update a user without changing password, leave the password empty.</li>
+                    <li>Usernames and emails must be unique.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 10px;">
+            <h3>Existing users</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td colspan="4">
+                                <form class="row-form" method="POST" action="/users/{{ user.id }}/update">
+                                    <input name="username" type="text" value="{{ user.username }}" required>
+                                    <input name="email" type="email" value="{{ user.email }}" required>
+                                    <input name="password" type="password" placeholder="New password (optional)">
+                                    <div class="actions">
+                                        <button class="primary" type="submit">Update</button>
+                                    </div>
+                                </form>
+                                <div class="actions" style="margin-top:8px;">
+                                    <form method="POST" action="/users/{{ user.id }}/delete" onsubmit="return confirm('Delete this user?');">
+                                        <button class="danger" type="submit">Delete</button>
+                                    </form>
+                                    <small>Created at: {{ user.created_at }}</small>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No users found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 14px;">
+            <a href="/" style="color: var(--accent); text-decoration: none;">Back to login</a>
+        </div>
+    </div>
+</body>
+</html>

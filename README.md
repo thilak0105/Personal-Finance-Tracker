@@ -78,5 +78,11 @@ The application's frontend pages will now be accessible at `http://127.0.0.1:800
 
 ---
 
+### 5. Sample look
+<img width="550" height="650" alt="Screenshot 2026-03-30 at 9 20 45 PM" src="https://github.com/user-attachments/assets/dbc395fa-6832-453d-9a34-5df6a6a31033" />
+<img width="455" height="650" alt="Screenshot 2026-03-30 at 9 21 18 PM" src="https://github.com/user-attachments/assets/e162e840-4474-4de4-8bc2-62d72d474113" />
+
+
+
 ### *A Note on the `frontend/` directory*
 *You may notice a `frontend/` folder in this repository. This contains an experimental React/Vite based user interface designed to interact exclusively with the JSON `/api/` routes. However, simply running `app.py` as described in step 4 will serve the complete, fully functional HTML-based frontend directly from the backend, without needing to run the React app separately.*
